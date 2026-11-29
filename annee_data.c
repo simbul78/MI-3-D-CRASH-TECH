@@ -1,4 +1,9 @@
-#include<stdio.h>                                                     
+#include<stdio.h> 
+#include<stdlib.h>
+#include<string.h>    
+
+#define NB_ANNEE 20
+#define ANNEE_DEBUT 2005
 
 
 typedef struct {
@@ -10,7 +15,7 @@ typedef struct {
     int nbblesses_leger;
 }stat_annee;
 
-stat_annee statistiques[NB_ANNEE];
+
 
 void initialiserTableau(stat_annee statistiques[]){
 
@@ -30,84 +35,206 @@ void initialiserTableau(stat_annee statistiques[]){
 
 
 void afficheTableau(stat_annee statistiques[]){
-    for(int i= 0; i< NB_ANNEE; i++){
-        printf("nombre d'accident: %d", statistiques[i].nbaccidents);
-        printf("nombre d' indemne : %d",  statistiques[i].nbindemnes);
-        printf("nombre de mort : %d", statistiques[i].nbmorts);
-        printf("nombre de blessés graves : %d", statistiques[i].nbblesses_graves);
-        printf("nombre de blessés légerement : %d ", statistiques[i].nbblesses_leger);
+
+    printf("ANNEE | ACCIDENTS | INDEMNES | MORTS | BLESSES GRAVES | BLESSES LEGERS\n");
+
+    for(int i = 0; i < NB_ANNEE; i++){
+
+        printf("%d | ", statistiques[i].annee);
+        printf("%d | ", statistiques[i].nbaccidents);
+        printf("%d | ", statistiques[i].nbindemnes);
+        printf("%d | ", statistiques[i].nbmorts);
+        printf("%d | ", statistiques[i].nbblesses_graves);
+        printf("%d\n", statistiques[i].nbblesses_leger);
+
     }
 }
 
 
 void LireCsv(stat_annee statistiques[]){
-    FILE * fichier = fopen("???.csv", "r");
+
+    FILE *fichier = fopen("data.csv", "r");
+
     if(fichier == NULL){
-        printf("erreur lors de l'ouverture du fichier");
+        printf("Erreur lors de l'ouverture du fichier");
         return;
     }
 
-    char ligne = [1000];
-    while (fgets(ligne, sizeof(ligne), fichier) != NULL){
-        printf("%s", ligne);
+    char ligne[1000];
+
+    int derniereAnnee = -1;
+    int dernierAccident = -1;
+
+    while(fgets(ligne, sizeof(ligne), fichier) != NULL){
 
         int id_accident;
         int gravite;
         int annee;
-        char *element
-        
-        element= strtok(ligne, ";");; //1 colonne
+        char *element;
+
+        element = strtok(ligne, ";");
+
+        if(element == NULL){
+            continue;
+        }
+
         annee = atoi(element);
-        element = strtok(NULL, ";");  // 2 colonne
+
+        element = strtok(NULL, ";");
+
+        if(element == NULL){
+            continue;
+        }
+
         id_accident = atoi(element);
+
         element = strtok(NULL, ";");
+        if(element == NULL) continue;
+
         element = strtok(NULL, ";");
+        if(element == NULL) continue;
+
         element = strtok(NULL, ";");
+        if(element == NULL) continue;
+
         element = strtok(NULL, ";");
+        if(element == NULL) continue;
+
         gravite = atoi(element);
-           
+
+        int indice = annee - ANNEE_DEBUT;
+
+        if(indice >= 0 && indice < NB_ANNEE){
+
+            if(gravite == 1){
+                statistiques[indice].nbindemnes++;
+            }
+            else if(gravite == 2){
+                statistiques[indice].nbmorts++;
+            }
+            else if(gravite == 3){
+                statistiques[indice].nbblesses_graves++;
+            }
+            else if(gravite == 4){
+                statistiques[indice].nbblesses_leger++;
+            }
+
+            if(annee != derniereAnnee || id_accident != dernierAccident){
+                statistiques[indice].nbaccidents++;
+            }
+
+            derniereAnnee = annee;
+            dernierAccident = id_accident;
+        }
     }
-      fclose(fichier);
+
+    fclose(fichier);
+} 
+
+
+void afficherStatistiquesAnnee(stat_annee statistiques[], int annee) {
+
+    int indice = annee - ANNEE_DEBUT;
+
+    if (indice < 0 || indice >= NB_ANNEE) {
+        printf("Annee invalide. Choisissez entre 2005 et 2024.\n");
+    }
+    else {
+
     
-    int indice = annee - 2005;
+        printf("STATISTIQUES DE %d\n", annee);
+       
 
-    if(gravite == 1){
-        statistiques[indice].nbindemnes++;
-    }else if(gravite == 2){
-        statistiques[indice].nbmorts++;
-    }else if(gravite == 3){
-        statistiques[indice].nbblesses_graves++;
-    }else{
-        statistiques[indice].nbblesses_leger++;
+        printf("Nombre d'accidents : %d\n", statistiques[indice].nbaccidents);
+
+        printf("Nombre d'indemnes : %d\n", statistiques[indice].nbindemnes);
+
+        printf("Nombre de morts : %d\n", statistiques[indice].nbmorts);
+
+        printf("Nombre de blesses graves : %d\n", statistiques[indice].nbblesses_graves);
+
+        printf("Nombre de blesses legers : %d\n", statistiques[indice].nbblesses_leger);
+
     }
-
-    int derniereAnnee = 1;
-    int dernierAccident = 1;
-
-    if(annee != derniereAnnee || id_accident != dernierAccident){
-        statistiques[indice].nbaccidents++;
-    }
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+void menuYearData(stat_annee statistiques[]) {
+
+    int choix;
+    int annee;
+
+    do {
+
+        printf("MENU CRASH TECH\n");
+
+        printf("1. Consulter les statistiques d'une annee\n");
+        printf("2. Afficher toutes les statistiques\n");
+        printf("3. Quitter\n");
+
+        printf("\nVotre choix : ");
+        scanf("%d", &choix);
+
+        if (choix == 1) {
+
+            printf("Choisissez une annee (2005-2024) : ");
+            scanf("%d", &annee);
+
+            if (annee < 2005 || annee > 2024) {
+                printf("Annee invalide , choisissez entre 2005 et 2024.\n");
+            }
+            else {
+                afficherStatistiquesAnnee(statistiques, annee);
+            }
+        }
+
+        else if (choix == 2) {
+            afficheTableau(statistiques);
+        }
+
+        else if (choix == 3) {
+            printf("\nConsultation terminée\n");
+        }
+
+        else {
+            printf("\nChoix invalide. Choisissez 1, 2 ou 3.\n");
+        }
+
+    } while (choix != 3);
+}
+
+
+
+
+
 
 
 
 
 
 int main(){
+
     stat_annee statistiques[NB_ANNEE];
 
     initialiserTableau(statistiques);
 
-    afficheTableau(stat_annee statistiques);
+    LireCsv(statistiques);
+
+    menuYearData(statistiques);
 
     return 0;
 }
-
 
 
 
