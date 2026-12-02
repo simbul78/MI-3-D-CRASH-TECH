@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <math.h>
+#include <string.h>
 typedef struct victime{
     int user_type;
     int genre;
@@ -46,6 +46,7 @@ pvictime creationvictime(int age,int genre,int gravité, int usertype){
         n->genre = genre;
         n->gravité = gravité;
         n->user_type = usertype;
+        n->vicsuivant = NULL;
         return n;
 }
 pvoiture creationvoiture(int el,int purpose,pvictime v){
@@ -70,6 +71,7 @@ pcrash creationcrash(long long collisionid, pvoiture voiture){
 
 pcrash RotationDroite(pcrash a){
     pcrash pivot;
+    if(pivot ==NULL) exit(2);
     int eq_a;
     int eq_p;
     pivot = a->fd;
@@ -84,6 +86,7 @@ pcrash RotationDroite(pcrash a){
 }
 pcrash RotationGauche(pcrash a){
     pcrash pivot;
+    if(pivot ==NULL) exit(2);
     int eq_a;
     int eq_p;
     pivot = a->fg;
@@ -146,6 +149,7 @@ pcrash insertion(pcrash A,long long collisionid,pvoiture voiture, int *h){
         if(A->equilibre == 0) *h = 0;
         else *h = 1;
     }
+    return A;
 }
 pcrash suppMinAVL(pcrash A,int * h,long long *e){
         pcrash tmp;
@@ -167,6 +171,8 @@ pcrash suppMinAVL(pcrash A,int * h,long long *e){
         if(A->equilibre == 0) *h = -1;
         else *h =0;
     }
+    return A;
+
 }
 pcrash suppresionAVL(pcrash A, long long e, int * h){
     pcrash tmp;
@@ -199,8 +205,23 @@ pcrash suppresionAVL(pcrash A, long long e, int * h){
     }
     return A;
 }
+int lire_csv_crash(const char *chemin_fichier, pcrash *racine){
+    FILE * f = fopen(chemin_fichier,"r");
+    if (f == NULL) {
+        printf("Erreur lors de l'ouverture du fichier\n");
+        return -1;
+    }
+    char ligne[1024];
+    fgets(ligne,sizeof(ligne),f);
+    while(fgets(ligne,sizeof(ligne),f)!= NULL){
+        int colonne = 0;
+        char *debut  = ligne;
+        char *pointvirgule = strchr(debut,';');
+        
+    } 
 
-int main(int argc, char* argv[]){
+}
+int main(int argc, char* argv[1]){
     if(argc <2){
         printf("ERREUR");
     }
