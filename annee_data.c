@@ -51,12 +51,13 @@ void afficheTableau(stat_annee statistiques[]){
 }
 
 
-void LireCsv(stat_annee statistiques[]){
 
-    FILE *fichier = fopen("data.csv", "r");
+void LireCsv(stat_annee statistiques[]) {
 
-    if(fichier == NULL){
-        printf("Erreur lors de l'ouverture du fichier");
+    FILE *fichier = fopen("donnee.csv", "r");
+
+    if (fichier == NULL) {
+        printf("Erreur lors de l'ouverture du fichier\n");
         return;
     }
 
@@ -65,61 +66,64 @@ void LireCsv(stat_annee statistiques[]){
     int derniereAnnee = -1;
     int dernierAccident = -1;
 
-    while(fgets(ligne, sizeof(ligne), fichier) != NULL){
+    // On saute la premiere ligne
+    fgets(ligne, sizeof(ligne), fichier);
 
-        int id_accident;
-        int gravite;
-        int annee;
-        char *element;
+    while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
 
-        element = strtok(ligne, ";");
+        int colonne = 0;
+        int debut = 0;
 
-        if(element == NULL){
-            continue;
+        int annee = 0;
+        int id_accident = 0;
+        int gravite = 0;
+
+        for (int i = 0; ; i++) {
+
+            if (ligne[i] == ';' || ligne[i] == '\n' ||
+                ligne[i] == '\r' || ligne[i] == '\0') {
+
+                char separateur = ligne[i];
+
+                ligne[i] = '\0';
+
+                if (colonne == 0)
+                    annee = atoi(&ligne[debut]);
+
+                else if (colonne == 1)
+                    id_accident = atoi(&ligne[debut]);
+
+                else if (colonne == 5)
+                    gravite = atoi(&ligne[debut]);
+
+                colonne++;
+                debut = i + 1;
+
+                if (separateur == '\n' || separateur == '\r' ||
+                    separateur == '\0') {
+                    break;
+                }
+            }
         }
-
-        annee = atoi(element);
-
-        element = strtok(NULL, ";");
-
-        if(element == NULL){
-            continue;
-        }
-
-        id_accident = atoi(element);
-
-        element = strtok(NULL, ";");
-        if(element == NULL) continue;
-
-        element = strtok(NULL, ";");
-        if(element == NULL) continue;
-
-        element = strtok(NULL, ";");
-        if(element == NULL) continue;
-
-        element = strtok(NULL, ";");
-        if(element == NULL) continue;
-
-        gravite = atoi(element);
 
         int indice = annee - ANNEE_DEBUT;
 
-        if(indice >= 0 && indice < NB_ANNEE){
+        if (indice >= 0 && indice < NB_ANNEE) {
 
-            if(gravite == 1){
+            if (gravite == 1)
                 statistiques[indice].nbindemnes++;
-            }
-            else if(gravite == 2){
-                statistiques[indice].nbmorts++;
-            }
-            else if(gravite == 3){
-                statistiques[indice].nbblesses_graves++;
-            }
-            else if(gravite == 4){
-                statistiques[indice].nbblesses_leger++;
-            }
 
-            if(annee != derniereAnnee || id_accident != dernierAccident){
+            else if (gravite == 2)
+                statistiques[indice].nbmorts++;
+
+            else if (gravite == 3)
+                statistiques[indice].nbblesses_graves++;
+
+            else if (gravite == 4)
+                statistiques[indice].nbblesses_leger++;
+
+            if (annee != derniereAnnee ||
+                id_accident != dernierAccident) {
                 statistiques[indice].nbaccidents++;
             }
 
@@ -129,7 +133,7 @@ void LireCsv(stat_annee statistiques[]){
     }
 
     fclose(fichier);
-} 
+}
 
 
 void afficherStatistiquesAnnee(stat_annee statistiques[], int annee) {
@@ -157,16 +161,6 @@ void afficherStatistiquesAnnee(stat_annee statistiques[], int annee) {
 
     }
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -216,13 +210,6 @@ void menuYearData(stat_annee statistiques[]) {
 
 
 
-
-
-
-
-
-
-
 int main(){
 
     stat_annee statistiques[NB_ANNEE];
@@ -235,7 +222,6 @@ int main(){
 
     return 0;
 }
-
 
 
 
