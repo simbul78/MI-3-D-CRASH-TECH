@@ -52,9 +52,9 @@ void afficheTableau(stat_annee statistiques[]){
 
 
 
-void LireCsv(stat_annee statistiques[]) {
+void LireCsv(stat_annee statistiques[], char chemin[]) {
 
-    FILE *fichier = fopen("donnee.csv", "r");
+    FILE *fichier = fopen(chemin, "r");
 
     if (fichier == NULL) {
         printf("Erreur lors de l'ouverture du fichier\n");
@@ -210,13 +210,18 @@ void menuYearData(stat_annee statistiques[]) {
 
 
 
-int main(){
+int main(int argc, char *argv[]) {
 
     stat_annee statistiques[NB_ANNEE];
 
+    if (argc != 2) {
+        printf("Utilisation : ./crashTech chemin_fichier.csv\n");
+        return 1;
+    }
+
     initialiserTableau(statistiques);
 
-    LireCsv(statistiques);
+    LireCsv(statistiques, argv[1]);
 
     menuYearData(statistiques);
 
