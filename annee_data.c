@@ -171,13 +171,13 @@ void menuYearData(stat_annee statistiques[]) {
 
     do {
 
-        printf("MENU CRASH TECH\n");
+        printf("\n\n MENU CRASH TECH \n\n");
 
-        printf("1. Consulter les statistiques d'une annee\n");
-        printf("2. Afficher toutes les statistiques\n");
-        printf("3. Quitter\n");
+        printf("1. Consulter les statistiques d'une annee\n\n");
+        printf("2. Afficher toutes les statistiques\n\n");
+        printf("3. Quitter\n\n");
 
-        printf("\nVotre choix : ");
+        printf("Votre choix : ");
         scanf("%d", &choix);
 
         if (choix == 1) {
@@ -186,7 +186,7 @@ void menuYearData(stat_annee statistiques[]) {
             scanf("%d", &annee);
 
             if (annee < 2005 || annee > 2024) {
-                printf("Annee invalide , choisissez entre 2005 et 2024.\n");
+                printf("Annee invalide , choisissez entre 2005 et 2024.\n\n");
             }
             else {
                 afficherStatistiquesAnnee(statistiques, annee);
@@ -227,7 +227,6 @@ int main(int argc, char *argv[]) {
 
     return 0;
 }
-
 
 
 
