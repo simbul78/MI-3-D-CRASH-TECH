@@ -3,9 +3,10 @@
 #include <time.h>
 #include <string.h>
 typedef struct victime{
+    int location;
     int user_type;
     int genre;
-    int age;
+    int année_naissance;
     int gravité;
     struct victime * vicsuivant;
 }victime;
@@ -215,23 +216,35 @@ int lire_csv_crash(const char *chemin_fichier, pcrash racine){
     }
     char ligne[1024];
     fgets(ligne,sizeof(ligne),f);
+    int colonne = 1;
+    char *debut  = ligne;
+    char *pv = strchr(debut,';');
+    int annee = 0;
+    long long id_collision = 0;
+    //voiture
+    int vehicleid = 0;
+    int purpose = 0;
+    //victime
+    int location;
+    int user_type = 0;
+    int genre = 0;
+    int année_naissance = 0;
+    int gravité = 0;
     while(fgets(ligne,sizeof(ligne),f)!= NULL){
-        int colonne = 1;
-        char *debut  = ligne;
-        char *pv = strchr(debut,';');
+        if(pv == '\n'){ 
+
+        }
+        pv = strchr(debut,';');
         *pv = '\0';
         switch(colonne){
-            case 1:
-                racine->année = atoi(ligne);
-            case 2: 
-                racine->collisionid = atoll(ligne);
-            case 3: ;
-                
-            case 4: ;
-            case 5: ;
-            case 6: ;
-            case 8: ;
-            case 9: ;
+            case 1: annee = atoi(ligne);
+            case 2: id_collision=atoi(ligne);
+            case 3: vehicleid = atoi(ligne);
+            case 4: user_type=atoi(ligne);
+            case 5: gravité=atoi(ligne);
+            case 6: genre=atoi(ligne);
+            case 8: année_naissance=atoi(ligne);
+            case 9: purpose=atoi(ligne);
 
         }
         debut = pv+1;
