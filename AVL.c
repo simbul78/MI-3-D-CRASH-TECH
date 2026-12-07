@@ -11,13 +11,15 @@ typedef struct victime{
 }victime;
 typedef victime  * pvictime;
 typedef struct voiture{
-    int el;
+    int vehicleid;
     int purpose;
     pvictime v;
     struct voiture *  voituresuivant; 
 }voiture;
 typedef voiture  * pvoiture;
 typedef struct crash{
+    char clé;
+    int année;
     long long collisionid;
     pvoiture voiture;
     struct crash *fg;
@@ -52,7 +54,7 @@ pvictime creationvictime(int age,int genre,int gravité, int usertype){
 pvoiture creationvoiture(int el,int purpose,pvictime v){
         pvoiture n = malloc(sizeof(voiture));
         if(n == NULL) exit(0);
-        n->el = el;
+        n->vehicleid = el;
         n->purpose = purpose;
         n->v = v;
         n->voituresuivant = NULL;
@@ -205,7 +207,7 @@ pcrash suppresionAVL(pcrash A, long long e, int * h){
     }
     return A;
 }
-int lire_csv_crash(const char *chemin_fichier, pcrash *racine){
+int lire_csv_crash(const char *chemin_fichier, pcrash racine){
     FILE * f = fopen(chemin_fichier,"r");
     if (f == NULL) {
         printf("Erreur lors de l'ouverture du fichier\n");
@@ -214,11 +216,28 @@ int lire_csv_crash(const char *chemin_fichier, pcrash *racine){
     char ligne[1024];
     fgets(ligne,sizeof(ligne),f);
     while(fgets(ligne,sizeof(ligne),f)!= NULL){
-        int colonne = 0;
+        int colonne = 1;
         char *debut  = ligne;
-        char *pointvirgule = strchr(debut,';');
-        
-    } 
+        char *pv = strchr(debut,';');
+        *pv = '\0';
+        switch(colonne){
+            case 1:
+                racine->année = atoi(ligne);
+            case 2: 
+                racine->collisionid = atoll(ligne);
+            case 3: ;
+                
+            case 4: ;
+            case 5: ;
+            case 6: ;
+            case 8: ;
+            case 9: ;
+
+        }
+        debut = pv+1;
+
+    }
+     
 
 }
 int main(int argc, char* argv[1]){
