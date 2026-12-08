@@ -1,19 +1,4 @@
-#include<stdio.h> 
-#include<stdlib.h>
-#include<string.h>    
-
-#define NB_ANNEE 20
-#define ANNEE_DEBUT 2005
-
-
-typedef struct {
-    int annee;
-    int nbaccidents;
-    int nbindemnes;
-    int nbmorts;
-    int nbblesses_graves;
-    int nbblesses_leger;
-}stat_annee;
+#include "include.h"
 
 
 
