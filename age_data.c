@@ -67,78 +67,66 @@ PChainon rechercherChainon(PChainon tete, int age, int* n) {
 
 
 // Lit le fichier CSV ligne par ligne et remplit la liste chainee par age croissant
-PChainon chargerChainon(PChainon tete, FILE* f) {
-    char ligne[512];
+PChainon chargerChainon(PChainon tete, FILE* f){
 
-    // On ignore la premiere ligne (en-tete des colonnes)
-    if (fgets(ligne, sizeof(ligne), f) == NULL) {
-        return tete;
+    int annee;
+    int role;
+    int genre;
+    int naissance;
+    int tmp2;
+    int n;
+    int lecture;
+    char ligne[256];
+
+    // Ignorer la ligne des titres
+    if(fgets(ligne, sizeof(ligne), f) == NULL){
+        printf("Erreur : fichier vide ou illisible\n");
+        exit(1);
     }
 
-    while (fgets(ligne, sizeof(ligne), f) != NULL) {
-        int annee = 0;
-        int role = 0;
-        int genre = 0;
-        int naissance = 0;
+    while((lecture = fscanf(f, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
+          &annee, &tmp2, &tmp2, &tmp2, &role,
+          &tmp2, &genre, &naissance, &tmp2)) == 9){
 
-        // On decoupe la ligne avec les ';' pour recuperer uniquement les colonnes utiles :
-        // 0 = year, 4 = user_type, 6 = gender, 7 = birth_year
-        int col = 0;
-        char* debut = ligne;
-        char* fin = NULL;
-
-        while (debut != NULL && col <= 7) {
-            fin = strchr(debut, ';');
-            if (fin != NULL) {
-                *fin = '\0';
-            }
-
-            if (col == 0) {
-                annee = atoi(debut);
-            } else if (col == 4) {
-                role = atoi(debut);
-            } else if (col == 6) {
-                genre = atoi(debut);
-            } else if (col == 7) {
-                naissance = atoi(debut);
-            }
-
-            if (fin != NULL) {
-                debut = fin + 1;
-            } else {
-                debut = NULL;
-            }
-            col++;
-        }
-
-        // On verifie que les donnees sont valides avant de les ajouter
-        if ((genre == 1 || genre == 2) && (role >= 1 && role <= 3) &&
-            (naissance > 1890 && naissance <= annee)) {
+        // Verification des donnees
+        if((genre == 1 || genre == 2) &&
+           (role >= 1 && role <= 3) &&
+           (annee >= 2005 && annee <= 2024) &&
+           (naissance > 0 && naissance <= annee) &&
+           (annee - naissance <= 130)){
 
             int age = annee - naissance;
-            int trouve = 0;
-            PChainon p = rechercherChainon(tete, age, &trouve);
 
-            // Si cet age n'existe pas encore dans la liste, on cree le chainon et on l'insere
-            if (trouve == 0) {
+            PChainon p = rechercherChainon(tete, age, &n);
+
+            if(n == 0){
+
                 PChainon nouv = creerChainon(age);
-                if (p == NULL) {
+
+                if(p == NULL){
                     nouv->suivant = tete;
                     tete = nouv;
-                } else {
+                }
+                else{
                     nouv->suivant = p->suivant;
                     p->suivant = nouv;
                 }
+
                 p = nouv;
             }
 
-            // On ajoute 1 dans la bonne case (indice 0..1 pour genre, 0..2 pour role)
             p->nb[genre - 1][role - 1]++;
         }
     }
 
+    if(lecture != EOF || ferror(f)){
+        printf("Erreur de lecture du fichier CSV\n");
+        exit(1);
+    }
+
     return tete;
 }
+
 
 
 
@@ -161,6 +149,7 @@ float pourcentage(int partie, int total) {
 
 
 // Calcule le nombre de personnes d'un chainon selon les filtres choisis (0 = pas de filtre)
+// filtre1 = genre et filtre2 = type d'usager
 int effectif(PChainon p, int filtre1, int filtre2) {
     if (p == NULL) {
         return 0;
@@ -169,8 +158,7 @@ int effectif(PChainon p, int filtre1, int filtre2) {
     int nb = 0;
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 3; j++) {
-            if ((filtre1 == 0 || i == filtre1 - 1) &&
-                (filtre2 == 0 || j == filtre2 - 1)) {
+            if ((filtre1 == 0 || i == filtre1 - 1) && (filtre2 == 0 || j == filtre2 - 1)) {
                 nb += p->nb[i][j];
             }
         }
