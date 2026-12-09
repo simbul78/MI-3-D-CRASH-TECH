@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+
+
+
 // Cree un nouveau chainon pour un age et met tous ses compteurs a 0
 PChainon creerChainon(int age) {
     PChainon nouv = malloc(sizeof(Chainon));
@@ -22,6 +26,13 @@ PChainon creerChainon(int age) {
 
     return nouv;
 }
+
+
+
+
+
+
+
 
 // Cherche un age dans la liste triee.
 // Si trouve : *n = 1 et renvoie le chainon trouve.
@@ -47,6 +58,13 @@ PChainon rechercherChainon(PChainon tete, int age, int* n) {
 
     return NULL;
 }
+
+
+
+
+
+
+
 
 // Lit le fichier CSV ligne par ligne et remplit la liste chainee par age croissant
 PChainon chargerChainon(PChainon tete, FILE* f) {
@@ -122,6 +140,12 @@ PChainon chargerChainon(PChainon tete, FILE* f) {
     return tete;
 }
 
+
+
+
+
+
+
 // Calcule un pourcentage simple
 float pourcentage(int partie, int total) {
     if (total == 0) {
@@ -129,6 +153,12 @@ float pourcentage(int partie, int total) {
     }
     return ((float)partie / total) * 100.0f;
 }
+
+
+
+
+
+
 
 // Calcule le nombre de personnes d'un chainon selon les filtres choisis (0 = pas de filtre)
 int effectif(PChainon p, int filtre1, int filtre2) {
@@ -148,12 +178,18 @@ int effectif(PChainon p, int filtre1, int filtre2) {
     return nb;
 }
 
-// Affiche la pyramide des ages (pourcentages + barres visuelles)
+
+
+
+
+
+
+// Affiche la pyramide des ages de maniere compacte et lisible
 void afficherChainon(PChainon tete, int filtre1, int filtre2) {
     PChainon p = tete;
     int total = 0;
 
-    // 1er passage : calcul de l'effectif total correspondant aux filtres
+    // 1er passage : calcul du total correspondant aux filtres
     while (p != NULL) {
         total += effectif(p, filtre1, filtre2);
         p = p->suivant;
@@ -164,32 +200,58 @@ void afficherChainon(PChainon tete, int filtre1, int filtre2) {
         return;
     }
 
-    // 2e passage : affichage ligne par ligne pour chaque age
+    // 2e passage : affichage uniquement des ages presents (pourcent > 0)
     p = tete;
     while (p != NULL) {
         int nombre = effectif(p, filtre1, filtre2);
         float pourcent = pourcentage(nombre, total);
 
-        printf("%3d an(s) : %5.2f %% | ", p->age, pourcent);
-        int nbCaracteres = (int)(pourcent * 10);
-        for (int i = 0; i < nbCaracteres; i++) {
-            printf("#");
+        if (nombre > 0) {
+            printf("%3d ans : %6.2f %% (%3d) | ", p->age, pourcent, nombre);
+
+            // 1 caractere '#' pour environ 2% (max 50 caracteres)
+            int nbCaracteres = (int)(pourcent / 2.0f);
+            if (nbCaracteres > 50) {
+                nbCaracteres = 50;
+            }
+
+            for (int i = 0; i < nbCaracteres; i++) {
+                printf("#");
+            }
+            printf("\n");
         }
-        printf("\n");
 
         p = p->suivant;
     }
 }
 
+
+
+
+
+
+
 // Lit proprement le premier caractere saisi par l'utilisateur
 static char lireChoix(void) {
     char buf[16];
     printf("\nEntrez votre choix : ");
-    if (fgets(buf, sizeof(buf), stdin) == NULL) {
-        return '0';
+    while (fgets(buf, sizeof(buf), stdin) != NULL) { 
+        if (buf[0] != '\n' && buf[0] != '\r') { //pour eviter que le premier element rentré soit un \n"
+                                                // "\r" pour la compatibilité windows
+            return buf[0];
+        }
     }
-    return buf[0];
+    return '0';
 }
+
+
+
+
+
+
+
+
+
 
 // Menu interactif du mode AGE_DATA
 void menuAgeData(PChainon tete) {
@@ -258,6 +320,13 @@ void menuAgeData(PChainon tete) {
     } while (choix != '0');
 }
 
+
+
+
+
+
+
+
 // Libere toute la memoire allouee pour la liste chainee
 void libererListe(PChainon tete) {
     PChainon suivant;
@@ -267,6 +336,14 @@ void libererListe(PChainon tete) {
         tete = suivant;
     }
 }
+
+
+
+
+
+
+
+
 
 // Fonction principale du module appelee depuis le main
 int ageData(char nomFichier[]) {
@@ -291,12 +368,27 @@ int ageData(char nomFichier[]) {
 
 
 
+//==================================================
+//tests
+
+
+int main(){
+    char fichier[50];
+    printf("Nom du fichier : ");
+    if (scanf("%49s", fichier) != 1) {
+        printf("Erreur de lecture du nom de fichier.\n");
+        return 1;
+    }
+
+    return ageData(fichier);
+}
 
 
 
 
 
 
+/*
 int main(int argc, char* argv[]) {
     // Verification du nombre d'arguments : ./exe <MODE> <fichier.csv>
     if (argc != 3) {
@@ -322,3 +414,5 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 }
+
+*/
