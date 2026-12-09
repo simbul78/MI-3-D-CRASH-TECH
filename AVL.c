@@ -4,7 +4,7 @@
 #include <string.h>
 typedef struct victime{
     int location;
-    int user_type;
+    int type_utilisateur;
     int genre;
     int année_naissance;
     int gravité;
@@ -21,7 +21,7 @@ typedef voiture  * pvoiture;
 typedef struct crash{
     char clé;
     int année;
-    long long collisionid;
+    int collisionid;
     pvoiture voiture;
     struct crash *fg;
     struct crash *fd;
@@ -42,13 +42,13 @@ int existeFilsGauche(pcrash a) {
 int existeFilsDroit(pcrash a) {
     return (a != NULL && a->fd != NULL);
 }
-pvictime creationvictime(int age,int genre,int gravité, int usertype){
+pvictime creationvictime(int age,int genre,int gravité, int type_utilisateur){
         pvictime n = malloc(sizeof(victime));
         if(n == NULL) exit(0);
-        n->age = age;
+        n->année_naissance = age;
         n->genre = genre;
         n->gravité = gravité;
-        n->user_type = usertype;
+        n->type_utilisateur = type_utilisateur;
         n->vicsuivant = NULL;
         return n;
 }
@@ -61,7 +61,7 @@ pvoiture creationvoiture(int el,int purpose,pvictime v){
         n->voituresuivant = NULL;
         return n;
 }
-pcrash creationcrash(long long collisionid, pvoiture voiture){
+pcrash creationcrash(int collisionid, pvoiture voiture){
         pcrash n = malloc(sizeof(crash));
         if(n == NULL) exit(0);
         n->collisionid=collisionid;
@@ -177,7 +177,7 @@ pcrash suppMinAVL(pcrash A,int * h,long long *e){
     return A;
 
 }
-pcrash suppresionAVL(pcrash A, long long e, int * h){
+pcrash suppresionAVL(pcrash A, int e, int * h){
     pcrash tmp;
     if(A==NULL){
         *h = 0;
@@ -214,13 +214,8 @@ int lire_csv_crash(const char *chemin_fichier, pcrash racine){
         printf("Erreur lors de l'ouverture du fichier\n");
         return -1;
     }
-    char ligne[1024];
-    fgets(ligne,sizeof(ligne),f);
-    int colonne = 1;
-    char *debut  = ligne;
-    char *pv = strchr(debut,';');
     int annee = 0;
-    long long id_collision = 0;
+    int id_collision = 0;
     //voiture
     int vehicleid = 0;
     int purpose = 0;
@@ -230,27 +225,13 @@ int lire_csv_crash(const char *chemin_fichier, pcrash racine){
     int genre = 0;
     int année_naissance = 0;
     int gravité = 0;
-    while(fgets(ligne,sizeof(ligne),f)!= NULL){
-        if(pv == '\n'){ 
-
-        }
-        pv = strchr(debut,';');
-        *pv = '\0';
-        switch(colonne){
-            case 1: annee = atoi(ligne);
-            case 2: id_collision=atoi(ligne);
-            case 3: vehicleid = atoi(ligne);
-            case 4: user_type=atoi(ligne);
-            case 5: gravité=atoi(ligne);
-            case 6: genre=atoi(ligne);
-            case 8: année_naissance=atoi(ligne);
-            case 9: purpose=atoi(ligne);
-
-        }
-        debut = pv+1;
-
+    char ligne[1024];
+    fgets(ligne,sizeof(ligne),f);
+    while(fscanf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d",&annee,&id_collision,&vehicleid,&purpose,&location,&user_type,&genre,&année_naissance,&gravité)==9){
+        
     }
-     
+        
+        
 
 }
 int main(int argc, char* argv[1]){
