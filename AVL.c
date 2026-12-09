@@ -13,7 +13,7 @@ typedef struct victime{
 typedef victime  * pvictime;
 typedef struct voiture{
     int vehicleid;
-    int purpose;
+    int raison_accident;
     pvictime v;
     struct voiture *  voituresuivant; 
 }voiture;
@@ -52,11 +52,11 @@ pvictime creationvictime(int age,int genre,int gravité, int type_utilisateur){
         n->vicsuivant = NULL;
         return n;
 }
-pvoiture creationvoiture(int el,int purpose,pvictime v){
+pvoiture creationvoiture(int el,int raison_accident,pvictime v){
         pvoiture n = malloc(sizeof(voiture));
         if(n == NULL) exit(0);
         n->vehicleid = el;
-        n->purpose = purpose;
+        n->raison_accident = raison_accident;
         n->v = v;
         n->voituresuivant = NULL;
         return n;
@@ -130,7 +130,7 @@ pcrash equilibrageAVL(pcrash a){
 
 }
 
-pcrash insertion(pcrash A,long long collisionid,pvoiture voiture, int *h){
+pcrash insertion(pcrash A,int collisionid,pvoiture voiture, int *h){
     if(A == NULL){
         *h = 1;
         return creationcrash(collisionid,voiture);
@@ -214,21 +214,31 @@ int lire_csv_crash(const char *chemin_fichier, pcrash racine){
         printf("Erreur lors de l'ouverture du fichier\n");
         return -1;
     }
-    int annee = 0;
-    int id_collision = 0;
+    int annee;
+    int id_collision;
     //voiture
-    int vehicleid = 0;
-    int purpose = 0;
+    int vehicleid;
+    int raison_accident;
     //victime
     int location;
-    int user_type = 0;
-    int genre = 0;
-    int année_naissance = 0;
-    int gravité = 0;
+    int type_utilisateur;
+    int genre;
+    int année_naissance;
+    int gravité;
     char ligne[1024];
     fgets(ligne,sizeof(ligne),f);
-    while(fscanf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d",&annee,&id_collision,&vehicleid,&purpose,&location,&user_type,&genre,&année_naissance,&gravité)==9){
-        
+    while(fscanf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d",&annee,&id_collision,&vehicleid,&raison_accident,&location,&type_utilisateur,&genre,&année_naissance,&gravité)==9){
+        if(recherche_abr(cle) == 0){
+            insertion(racine,id_collision,voiture, h)
+        }
+        if(recheche_abr(cle) !=0){
+            if(recherche_vehicule(vehicleid) != 0){ //reflechir a l'ordre de construction de la fonction
+                ajouter_victime(vehicleid);
+            }
+            else{
+                ajouter_vehicule();
+            }
+        }
     }
         
         
