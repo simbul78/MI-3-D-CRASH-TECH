@@ -21,7 +21,7 @@ typedef voiture  * pvoiture;
 typedef struct crash{
     char cle[64];
     int année;
-    int collisionid;
+    int id_collision;
     pvoiture voiture;
     struct crash *fg;
     struct crash *fd;
@@ -78,12 +78,12 @@ pvoiture creationvoiture(int el,int raison_accident,pvictime v){
         n->voituresuivant = NULL;
         return n;
 }
-pcrash creationcrash(int annee,int collisionid, pvoiture voiture){
+pcrash creationcrash(int annee,int id_collision, pvoiture voiture){
         pcrash n = malloc(sizeof(crash));
         if(n == NULL) exit(0);
-        n->collisionid =collisionid;
+        n->id_collision =id_collision;
         n->année = annee;
-        snprintf(n->cle,sizeof(n->cle),"%d_%d",annee,collisionid);
+        snprintf(n->cle,sizeof(n->cle),"%d_%d",annee,id_collision);
         n->voiture = voiture;
         n->fg = NULL;
         n->fd = NULL;
@@ -159,17 +159,17 @@ pcrash equilibrageAVL(pcrash a) {
     return a;
 }
 
-pcrash insertion(pcrash A,int annee,int collisionid,pvoiture voiture, int *h){
+pcrash insertion(pcrash A,int annee,int id_collision,pvoiture voiture, int *h){
     if(A == NULL){
         *h = 1;
-        return creationcrash(annee,collisionid, voiture);
+        return creationcrash(annee,id_collision, voiture);
     }
-    else if(collisionid <A->collisionid){
-        A->fg = insertion(A->fg,annee,collisionid, voiture, h);
+    else if(id_collision <A->id_collision){
+        A->fg = insertion(A->fg,annee,id_collision, voiture, h);
         *h = -*h;
     }
-    else if(collisionid >A->collisionid){
-        A->fd = insertion(A->fd,annee,collisionid,voiture, h);
+    else if(id_collision >A->id_collision){
+        A->fd = insertion(A->fd,annee,id_collision,voiture, h);
     }
     else{
         *h = 0;
@@ -183,59 +183,38 @@ pcrash insertion(pcrash A,int annee,int collisionid,pvoiture voiture, int *h){
     }
     return A;
 }
-pcrash suppMinAVL(pcrash A,int * h,long long *e){
-        pcrash tmp;
-        if(A->fg == NULL){
-            *e = A->collisionid;
-            *h = -1;
-            tmp =A;
-            A= A->fd;
-            free(tmp);
-            return A;
-        }
-        else{
-            A->fg = suppMinAVL(A->fg,h,e);
-            *h = -*h;
-        }
-        if(*h != 0){
-        A->equilibre += *h;
-        A = equilibrageAVL(A);
-        if(A->equilibre == 0) *h = -1;
-        else *h =0;
+pcrash recherche_crash(pcrash racine, char* cle){
+    if(racine ==NULL) return NULL;
+    if(strcmp(cle, racine->cle)==0){
+        return racine;
     }
-    return A;
-
-}
-pcrash suppresionAVL(pcrash A, int e, int * h){
-    pcrash tmp;
-    if(A==NULL){
-        *h = 0;
-        return A;
-    }
-    else if(e> A->collisionid){
-        A->fd = suppresionAVL(A->fd,e,h);
-    }
-    else if(e< A->collisionid){
-        A->fg = suppresionAVL(A->fg,e,h);
-        *h = -*h;
-    }
-    else if(existeFilsDroit(A)){
-        A->fd = suppMinAVL(A->fd,h,&(A->collisionid));
+    else if(strcmp(cle,racine->cle)>0){
+        return recherche_crash(racine->fd, cle);
     }
     else{
-        tmp = A;
-        A = A->fg;
-        free(tmp);
-        *h = -1;
-        return A;
+        return recherche_crash(racine->fg, cle);
     }
-    if(*h != 0){
-        A->equilibre += *h;
-        A = equilibrageAVL(A);
-        if(A->equilibre == 0) *h = -1;
-        else *h =0;
+    return NULL;
+}
+pvoiture recherche_voiture(pvoiture voiture, int vehicleid){
+    if(voiture == NULL) return NULL;
+    if(vehicleid == voiture->vehicleid){
+        return voiture;
     }
-    return A;
+    else{
+        return recherche_voiture(voiture->voituresuivant, vehicleid);
+    }
+    return NULL;
+}
+pvictime recherche_victime(pvictime v,int location,int type_utilisateur, int genre, int gravité,int annee_naissance){
+    if(v == NULL) return NULL;
+    if((location != v->location) || (type_utilisateur != v->type_utilisateur) || (genre != v->genre) || (gravité != v->gravité) || (annee_naissance != v->annee_naissance)){
+        return recherche_victime(v->vicsuivant,location,type_utilisateur,genre,gravité,annee_naissance);
+    }
+    else{
+        return v;
+    }
+    return NULL;
 }
 pcrash lire_csv_crash(const char *chemin_fichier, pcrash racine){
     FILE * f = fopen(chemin_fichier,"r");
@@ -243,27 +222,13 @@ pcrash lire_csv_crash(const char *chemin_fichier, pcrash racine){
         printf("Erreur lors de l'ouverture du fichier\n");
         return NULL;
     }
-    int annee;
-    int id_collision;
-    //voiture
-    int vehicleid;
-    int el;
-    int raison_accident;
-    //victime
-    int annee_naissance;
-    int location;
-    int type_utilisateur;
-    int genre;
-    int gravité;
-    char ligne[1024];
-    int h = 0;
-    char cle[64];
+    int annee;int id_collision;int vehicleid;int el;int raison_accident;int annee_naissance;int location;int type_utilisateur;int genre;int gravité;char ligne[1024];int h = 0;char cle[64];
     fgets(ligne,sizeof(ligne),f);
     while(fscanf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d",&annee,&id_collision,&vehicleid,&location,&type_utilisateur,&gravité,&genre,&annee_naissance,&raison_accident)==9){
             snprintf(cle,sizeof(cle),"%d_%d",annee,id_collision);
             pcrash c1 = recherche_crash(racine, cle);
-            pvoiture v1 = recherche_voiture(c1,vehicleid);
-            pvictime v = recherche_victime(v1,location,type_utilisateur,genre,gravité);
+            pvoiture v1 = (c1 != NULL) ? recherche_voiture(c1->voiture, vehicleid) : NULL;
+            pvictime v = (v1 != NULL) ? recherche_victime(v1->v,location,type_utilisateur,genre,gravité,annee_naissance): NULL;
             if(c1 == NULL){
                 v = creationvictime(location,type_utilisateur,gravité,genre,annee_naissance);
                 v1 = creationvoiture(vehicleid,raison_accident,v);
@@ -287,6 +252,11 @@ pcrash lire_csv_crash(const char *chemin_fichier, pcrash racine){
     fclose(f);
     return racine;
 }
+//free_victimes
+//free_voitures
+//free_arbres
+//affichage
+//appels des fonctions dans le main
 int main(int argc, char* argv[1]){
     if(argc <2){
         printf("ERREUR");
