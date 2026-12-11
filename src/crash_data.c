@@ -2,8 +2,6 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
-#include "crash_data.h"
-
 typedef struct victime{
     int location;
     int type_utilisateur;
@@ -254,15 +252,64 @@ pcrash lire_csv_crash(const char *chemin_fichier, pcrash racine){
     fclose(f);
     return racine;
 }
-//free_victimes
-//free_voitures
-//free_arbres
+void liberer_victimes(pvictime v){
+    while(v != NULL){
+        pvictime vsuiv = v->vicsuivant;
+        free(v);
+        v = vsuiv;
+    }
+}
+void liberer_voiture(pvoiture voiture){
+    while(voiture != NULL){
+        pvoiture voiture_suivant = voiture->voituresuivant;
+        liberer_victimes(voiture->v);
+        free(voiture);
+        voiture = voiture_suivant;
+    }
+}
+void liberer_crash(pcrash crash){
+    if(crash == NULL){
+        return;
+    }
+    liberer_crash(crash->fg);
+    liberer_crash(crash->fd);
+    liberer_voiture(crash->voiture);
+    free(crash);
+}
+void affichage_crash(pcrash crash_recherche){
+    pvoiture vactuelle;
+    while(vactuelle->voituresuivant!= NULL){
+        
+    }
+}
+void demande_utilisateurs(pcrash a){
+    int annee;
+    int id_collision;
+    do{ 
+        printf("Quelle année voulez vous consulter ? : ");
+        scanf("%d",&annee);
+        if(annee <2005 || annee >2024){
+            printf("Erreur ! l'année doit etre compris entre 2005 et 2024 ! Recommencer ci-dessous \n");
+        }
+    }while(annee <2005 || annee >2024);
+    do{ 
+        printf("Quelle accidents voulez vous consulter ?(id de collision) : ");
+        scanf("%d",&id_collision);
+        if(annee <2005 || annee >2024){
+            printf("Erreur ! l'accident %d n'est pas dans les données ! Recommencer ci-dessous \n",id_collision);
+        }
+    }while(id_collision >1286097 || id_collision < 0);
+    char cle[64];
+    snprintf(cle, sizeof(cle), "%d_%d", annee,id_collision);
+    pcrash crash_recherche = recherche_crash(a,cle);
+    if(crash_recherche == NULL){
+        printf("Erreur ! l'accident n'existe pas");
+    }
+    else{
+        affichage_crash(crash_recherche);
+    }
+}
 //affichage
 //appels des fonctions dans le main
-int main(int argc, char* argv[1]){
-    if(argc <2){
-        printf("ERREUR");
-    }
 
 
-}
