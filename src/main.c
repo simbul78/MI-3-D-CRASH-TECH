@@ -1,3 +1,12 @@
+#include <stdio.h>
+#include <string.h>
+#include "age_data.h"
+#include "annee_data.h"
+#include "crash_data.h"
+
+
+
+
 int main(int argc, char* argv[]) {
     // Verification du nombre d'arguments : ./exe <MODE> <fichier.csv>
     if (argc != 3) {
