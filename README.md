@@ -77,13 +77,6 @@ year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpo
 
 ---
 
-## Gestion des erreurs et mémoire
-
-* En cas d'arguments manquants, de mode inconnu, de fichier introuvable ou d'échec d'allocation mémoire, le programme s'arrête proprement avec un message d'erreur explicite.
-* Toutes les allocations dynamiques (listes chaînées et arbre AVL) sont libérées avant la fin normale de l'exécution.
-
----
-
 ## Auteurs
 Pfeuty Milan
 
