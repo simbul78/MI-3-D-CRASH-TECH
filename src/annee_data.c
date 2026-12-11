@@ -1,4 +1,4 @@
-#include "../include/annee_data.h"
+#include "annee_data.h"
 
 
 
@@ -160,7 +160,8 @@ void menuYearData(stat_annee statistiques[]) {
 
         printf("1. Consulter les statistiques d'une annee\n\n");
         printf("2. Afficher toutes les statistiques\n\n");
-        printf("3. Quitter\n\n");
+        printf("3. Consulter la meilleure et la pire annee\n\n");
+        printf("4. Quitter\n\n");
 
         printf("Votre choix : ");
         scanf("%d", &choix);
@@ -183,15 +184,104 @@ void menuYearData(stat_annee statistiques[]) {
         }
 
         else if (choix == 3) {
-            printf("\nConsultation terminée\n");
+            afficherMeilleurePireAnnee(statistiques);
+        }
+        else if (choix == 4) {
+             printf("\nConsultation terminee\n");
         }
 
         else {
-            printf("\nChoix invalide. Choisissez 1, 2 ou 3.\n");
+            printf("\nChoix invalide. Choisissez 1, 2, 3 ou 4.\n");
         }
 
-    } while (choix != 3);
+    } while (choix != 4);
 }
+
+
+void afficherMeilleurePireAnnee(stat_annee statistiques[]) {
+
+    int meilleureAccident = 0;
+    int pireAccident = 0;
+
+    int meilleureMort = 0;
+    int pireMort = 0;
+
+    int meilleureBlessesGraves = 0;
+    int pireBlessesGraves = 0;
+
+    int meilleureBlessesLegers = 0;
+    int pireBlessesLegers = 0;
+
+    for (int i = 1; i < NB_ANNEE; i++) {
+
+        // Accidents
+        if (statistiques[i].nbaccidents < statistiques[meilleureAccident].nbaccidents)
+            meilleureAccident = i;
+
+        if (statistiques[i].nbaccidents > statistiques[pireAccident].nbaccidents)
+            pireAccident = i;
+
+        // Morts
+        if (statistiques[i].nbmorts < statistiques[meilleureMort].nbmorts)
+            meilleureMort = i;
+
+        if (statistiques[i].nbmorts > statistiques[pireMort].nbmorts)
+            pireMort = i;
+
+        // Blesses graves
+        if (statistiques[i].nbblesses_graves < statistiques[meilleureBlessesGraves].nbblesses_graves)
+            meilleureBlessesGraves = i;
+
+        if (statistiques[i].nbblesses_graves > statistiques[pireBlessesGraves].nbblesses_graves)
+            pireBlessesGraves = i;
+
+        // Blesses legers
+        if (statistiques[i].nbblesses_leger < statistiques[meilleureBlessesLegers].nbblesses_leger)
+            meilleureBlessesLegers = i;
+
+        if (statistiques[i].nbblesses_leger > statistiques[pireBlessesLegers].nbblesses_leger)
+            pireBlessesLegers = i;
+    }
+
+    printf("\nMEILLEURES ET PIRES ANNEES\n");
+
+    printf("\nACCIDENTS :\n");
+    printf("Meilleure annee : %d (%d accidents)\n",statistiques[meilleureAccident].annee, statistiques[meilleureAccident].nbaccidents);
+           
+
+           
+    printf("Pire annee : %d (%d accidents)\n",statistiques[pireAccident].annee, statistiques[pireAccident].nbaccidents);
+
+           
+           
+    printf("\nMORTS :\n");
+    printf("Meilleure annee : %d (%d morts)\n",statistiques[meilleureMort].annee, statistiques[meilleureMort].nbmorts);
+          
+           
+
+    printf("Pire annee : %d (%d morts)\n",statistiques[pireMort].annee, statistiques[pireMort].nbmorts);
+           
+           
+
+    printf("\nBLESSES GRAVES :\n");
+    printf("Meilleure annee : %d (%d)\n",statistiques[meilleureBlessesGraves].annee,statistiques[meilleureBlessesGraves].nbblesses_graves);
+
+           
+           
+    printf("Pire annee : %d (%d)\n",  statistiques[pireBlessesGraves].annee,statistiques[pireBlessesGraves].nbblesses_graves);
+           
+          
+
+    printf("\nBLESSES LEGERS :\n");
+    printf("Meilleure annee : %d (%d)\n",statistiques[meilleureBlessesLegers].annee, statistiques[meilleureBlessesLegers].nbblesses_leger);
+           
+
+          
+    printf("Pire annee : %d (%d)\n",statistiques[pireBlessesLegers].annee,statistiques[pireBlessesLegers].nbblesses_leger);
+           
+           
+}
+
 
 
 
