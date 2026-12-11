@@ -11,9 +11,14 @@ void afficherMeilleurePireAnnee(stat_annee statistiques[]){
     int meilleureBlessesLegers = 0;
     int pireBlessesLegers = 0;
 
+    for(int i = 1; i < NB_ANNEE; i++){
+        if(stat_annee statistiques[i].nbaccidents < stat_annee statistiques[meilleurAccident].nbaccidents){
+            meilleurAccident = i;
+        }if(stat_annee statistiques[i].nbaccidents < stat_annee statistiques[pireAccident].nbaccidents){
+            pireAccident = i;
 
-
-    if(stat_annee statistiques[i].nbaccidents < stat_annee statistiques[meilleurAccident].nbaccidents){
-        meilleurAccident = i;
+        }
     }
+
+   
 }
