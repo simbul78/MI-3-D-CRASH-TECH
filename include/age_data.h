@@ -7,7 +7,7 @@
 // Structure d'un chainon de la liste (1 chainon = 1 age)
 typedef struct Chainon {
     int age;
-    int nb[2][3]; // genre : 0=homme, 1=femme][role : 0=conducteur, 1=passager, 2=pieton
+    int nb[2][3]; // genre : 0=homme, 1=femme / role : 0=conducteur, 1=passager, 2=pieton
     struct Chainon* suivant;
 } Chainon;
 
