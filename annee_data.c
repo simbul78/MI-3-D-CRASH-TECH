@@ -1,4 +1,4 @@
-#include "include.h"
+#include "annee_data.h"
 
 
 
@@ -195,18 +195,14 @@ void menuYearData(stat_annee statistiques[]) {
 
 
 
-int main(int argc, char *argv[]) {
+
+int yearData(char chemin[]) {
 
     stat_annee statistiques[NB_ANNEE];
 
-    if (argc != 2) {
-        printf("Utilisation : ./crashTech chemin_fichier.csv\n");
-        return 1;
-    }
-
     initialiserTableau(statistiques);
 
-    LireCsv(statistiques, argv[1]);
+    LireCsv(statistiques, chemin);
 
     menuYearData(statistiques);
 
