@@ -1,4 +1,4 @@
-#include "age_data.h"
+#include "../include/age_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
