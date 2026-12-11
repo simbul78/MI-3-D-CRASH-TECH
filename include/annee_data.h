@@ -21,6 +21,7 @@ void afficheTableau(stat_annee statistiques[]);
 void LireCsv(stat_annee statistiques[], char chemin[]);
 void afficherStatistiquesAnnee(stat_annee statistiques[], int annee);
 void menuYearData(stat_annee statistiques[]);
+void afficherMeilleurePireAnnee(stat_annee statistiques[]);
 
 int yearData(char chemin[]);
 
