@@ -3,18 +3,6 @@
 Programme en langage C permettant d'analyser et de visualiser des statistiques sur les accidents de la route survenus en France entre 2005 et 2024.
 ---
 
-## Prérequis
-
-* Un compilateur C (ex. `gcc`)
-* L'utilitaire `make`
-* Un fichier de données `.csv` respectant le format attendu (colonnes séparées par des points-virgules `;`)
-
----
-
-## Compilation
-
-Le projet est organisé de manière modulaire (fichiers `.h` et `.c`) et dispose d'un `Makefile` à la racine du dépôt.
-
 * **Compiler le projet :**
   ```bash
   make
