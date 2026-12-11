@@ -1,7 +1,6 @@
 # MI-3-D-CRASH-TECH
 
-Programme en langage C permettant d'analyser et de visualiser des statistiques sur les accidents de la route survenus en France entre 2005 et 2024, à partir d'un fichier de données brutes au format `.csv` (source : Observatoire National Interministériel de la Sécurité Routière).
-
+Programme en langage C permettant d'analyser et de visualiser des statistiques sur les accidents de la route survenus en France entre 2005 et 2024.
 ---
 
 ## Prérequis
