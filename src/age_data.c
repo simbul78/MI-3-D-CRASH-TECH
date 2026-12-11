@@ -67,66 +67,78 @@ PChainon rechercherChainon(PChainon tete, int age, int* n) {
 
 
 // Lit le fichier CSV ligne par ligne et remplit la liste chainee par age croissant
-PChainon chargerChainon(PChainon tete, FILE* f){
+PChainon chargerChainon(PChainon tete, FILE* f) {
+    char ligne[512];
 
-    int annee;
-    int role;
-    int genre;
-    int naissance;
-    int tmp2;
-    int n;
-    int lecture;
-    char ligne[256];
-
-    // Ignorer la ligne des titres
-    if(fgets(ligne, sizeof(ligne), f) == NULL){
-        printf("Erreur : fichier vide ou illisible\n");
-        exit(1);
+    // On ignore la premiere ligne (en-tete des colonnes)
+    if (fgets(ligne, sizeof(ligne), f) == NULL) {
+        return tete;
     }
 
-    while((lecture = fscanf(f, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
-          &annee, &tmp2, &tmp2, &tmp2, &role,
-          &tmp2, &genre, &naissance, &tmp2)) == 9){
+    while (fgets(ligne, sizeof(ligne), f) != NULL) {
+        int annee = 0;
+        int role = 0;
+        int genre = 0;
+        int naissance = 0;
 
-        // Verification des donnees
-        if((genre == 1 || genre == 2) &&
-           (role >= 1 && role <= 3) &&
-           (annee >= 2005 && annee <= 2024) &&
-           (naissance > 0 && naissance <= annee) &&
-           (annee - naissance <= 130)){
+        // On decoupe la ligne avec les ';' pour recuperer uniquement les colonnes utiles :
+        // 0 = year, 4 = user_type, 6 = gender, 7 = birth_year
+        int col = 0;
+        char* debut = ligne;
+        char* fin = NULL;
+
+        while (debut != NULL && col <= 7) {
+            fin = strchr(debut, ';');
+            if (fin != NULL) {
+                *fin = '\0';
+            }
+
+            if (col == 0) {
+                annee = atoi(debut);
+            } else if (col == 4) {
+                role = atoi(debut);
+            } else if (col == 6) {
+                genre = atoi(debut);
+            } else if (col == 7) {
+                naissance = atoi(debut);
+            }
+
+            if (fin != NULL) {
+                debut = fin + 1;
+            } else {
+                debut = NULL;
+            }
+            col++;
+        }
+
+        // On verifie que les donnees sont valides avant de les ajouter
+        if ((genre == 1 || genre == 2) && (role >= 1 && role <= 3) &&
+            (naissance > 1890 && naissance <= annee)) {
 
             int age = annee - naissance;
+            int trouve = 0;
+            PChainon p = rechercherChainon(tete, age, &trouve);
 
-            PChainon p = rechercherChainon(tete, age, &n);
-
-            if(n == 0){
-
+            // Si cet age n'existe pas encore dans la liste, on cree le chainon et on l'insere
+            if (trouve == 0) {
                 PChainon nouv = creerChainon(age);
-
-                if(p == NULL){
+                if (p == NULL) {
                     nouv->suivant = tete;
                     tete = nouv;
-                }
-                else{
+                } else {
                     nouv->suivant = p->suivant;
                     p->suivant = nouv;
                 }
-
                 p = nouv;
             }
 
+            // On ajoute 1 dans la bonne case (indice 0..1 pour genre, 0..2 pour role)
             p->nb[genre - 1][role - 1]++;
         }
     }
 
-    if(lecture != EOF || ferror(f)){
-        printf("Erreur de lecture du fichier CSV\n");
-        exit(1);
-    }
-
     return tete;
 }
-
 
 
 
@@ -370,4 +382,6 @@ int main(){
 
     return ageData(fichier);
 }
+
+
 */
