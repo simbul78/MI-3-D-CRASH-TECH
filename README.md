@@ -85,5 +85,6 @@ year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpo
 ---
 
 ## Auteurs
-
-Projet réalisé en trinôme — Filière **Pré-ING2 (2026–2027)**, **CY Tech**.
+Pfeuty Milan
+Bulard Simon
+Feuquieres Clement
