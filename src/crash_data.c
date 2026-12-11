@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
+#include "crash_data.h"
+
 typedef struct victime{
     int location;
     int type_utilisateur;
