@@ -319,6 +319,7 @@ void menuAgeData(PChainon tete) {
         printf("1 - Statistiques par genre\n");
         printf("2 - Statistiques par role\n");
         printf("3 - Statistiques avec filtres combines\n");
+        printf("4 - Statistiques par tranches d'age\n");
         printf("0 - Quitter\n");
 
         choix = lireChoix();
@@ -363,6 +364,10 @@ void menuAgeData(PChainon tete) {
                 } else {
                     printf("Erreur : filtres invalides.\n");
                 }
+                break;
+
+            case '4':
+                afficherTranchesAge(tete, 0, 0);
                 break;
 
             case '0':
