@@ -423,26 +423,3 @@ int ageData(char nomFichier[]) {
 
     return 0;
 }
-
-
-
-
-
-
-//==================================================
-//tests
-
-/*
-int main(){
-    char fichier[50];
-    printf("Nom du fichier : ");
-    if (scanf("%49s", fichier) != 1) {
-        printf("Erreur de lecture du nom de fichier.\n");
-        return 1;
-    }
-
-    return ageData(fichier);
-}
-
-
-*/
