@@ -183,7 +183,7 @@ void menuYearData(stat_annee statistiques[]) {
                 viderBuffer();
                 continue;
             }
-            viderBuffer();,
+            viderBuffer();
 
             if (annee < 2005 || annee > 2024) {
                 printf("Annee invalide , choisissez entre 2005 et 2024.\n\n");
