@@ -1,29 +1,27 @@
+
 #include "../include/annee_data.h"
 
 
+void initialiserTableau(stat_annee statistiques[]) {
 
-void initialiserTableau(stat_annee statistiques[]){
+    for (int i = 0; i < NB_ANNEE; i++) {
 
-    for(int i = 0; i< NB_ANNEE; i++){
         statistiques[i].annee = 2005 + i;
-
 
         statistiques[i].nbaccidents = 0;
         statistiques[i].nbindemnes = 0;
         statistiques[i].nbmorts = 0;
-        statistiques[i].nbblesses_graves =0;
-        statistiques[i].nbblesses_leger =0;
+        statistiques[i].nbblesses_graves = 0;
+        statistiques[i].nbblesses_leger = 0;
     }
-
 }
 
 
-
-void afficheTableau(stat_annee statistiques[]){
+void afficheTableau(stat_annee statistiques[]) {
 
     printf("ANNEE | ACCIDENTS | INDEMNES | MORTS | BLESSES GRAVES | BLESSES LEGERS\n");
 
-    for(int i = 0; i < NB_ANNEE; i++){
+    for (int i = 0; i < NB_ANNEE; i++) {
 
         printf("%d | ", statistiques[i].annee);
         printf("%d | ", statistiques[i].nbaccidents);
@@ -31,10 +29,30 @@ void afficheTableau(stat_annee statistiques[]){
         printf("%d | ", statistiques[i].nbmorts);
         printf("%d | ", statistiques[i].nbblesses_graves);
         printf("%d\n", statistiques[i].nbblesses_leger);
-
     }
 }
 
+
+// Comparaison pour trier les accidents par année et identifiant
+int comparerAccidents(const void *a, const void *b) {
+
+    const accident *accident1 = (const accident *)a;
+    const accident *accident2 = (const accident *)b;
+
+    if (accident1->annee < accident2->annee)
+        return -1;
+
+    if (accident1->annee > accident2->annee)
+        return 1;
+
+    if (accident1->id_accident < accident2->id_accident)
+        return -1;
+
+    if (accident1->id_accident > accident2->id_accident)
+        return 1;
+
+    return 0;
+}
 
 
 void LireCsv(stat_annee statistiques[], char chemin[]) {
@@ -48,10 +66,18 @@ void LireCsv(stat_annee statistiques[], char chemin[]) {
 
     char ligne[1000];
 
-    int derniereAnnee = -1;
-    int dernierAccident = -1;
+    int capacite = 10000;
+    int nbAccidents = 0;
 
-    // On saute la premiere ligne
+    accident *tableauAccidents = malloc(capacite * sizeof(accident));
+
+    if (tableauAccidents == NULL) {
+        printf("Erreur d'allocation memoire\n");
+        fclose(fichier);
+        return;
+    }
+
+    // On saute la première ligne du CSV
     fgets(ligne, sizeof(ligne), fichier);
 
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
@@ -95,6 +121,7 @@ void LireCsv(stat_annee statistiques[], char chemin[]) {
 
         if (indice >= 0 && indice < NB_ANNEE) {
 
+            // Comptage des victimes
             if (gravite == 1)
                 statistiques[indice].nbindemnes++;
 
@@ -107,17 +134,57 @@ void LireCsv(stat_annee statistiques[], char chemin[]) {
             else if (gravite == 4)
                 statistiques[indice].nbblesses_leger++;
 
-            if (annee != derniereAnnee ||
-                id_accident != dernierAccident) {
-                statistiques[indice].nbaccidents++;
+
+            // Agrandissement du tableau si nécessaire
+            if (nbAccidents == capacite) {
+
+                capacite = capacite * 2;
+
+                accident *nouveauTableau = realloc(
+                    tableauAccidents,
+                    capacite * sizeof(accident)
+                );
+
+                if (nouveauTableau == NULL) {
+                    printf("Erreur d'allocation memoire\n");
+                    free(tableauAccidents);
+                    fclose(fichier);
+                    return;
+                }
+
+                tableauAccidents = nouveauTableau;
             }
 
-            derniereAnnee = annee;
-            dernierAccident = id_accident;
+            // Enregistrement du couple année / identifiant
+            tableauAccidents[nbAccidents].annee = annee;
+            tableauAccidents[nbAccidents].id_accident = id_accident;
+
+            nbAccidents++;
         }
     }
 
     fclose(fichier);
+
+
+    // Tri des accidents
+    qsort(tableauAccidents, nbAccidents, sizeof(accident),
+          comparerAccidents);
+
+
+    // Comptage des accidents uniques
+    for (int i = 0; i < nbAccidents; i++) {
+
+        if (i == 0 ||
+            tableauAccidents[i].annee != tableauAccidents[i - 1].annee ||
+            tableauAccidents[i].id_accident != tableauAccidents[i - 1].id_accident) {
+
+            int indice = tableauAccidents[i].annee - ANNEE_DEBUT;
+
+            statistiques[indice].nbaccidents++;
+        }
+    }
+
+    free(tableauAccidents);
 }
 
 
@@ -126,36 +193,35 @@ void afficherStatistiquesAnnee(stat_annee statistiques[], int annee) {
     int indice = annee - ANNEE_DEBUT;
 
     if (indice < 0 || indice >= NB_ANNEE) {
+
         printf("Annee invalide. Choisissez entre 2005 et 2024.\n");
     }
     else {
 
-    
         printf("STATISTIQUES DE %d\n", annee);
-       
 
         printf("Nombre d'accidents : %d\n", statistiques[indice].nbaccidents);
-
         printf("Nombre d'indemnes : %d\n", statistiques[indice].nbindemnes);
-
         printf("Nombre de morts : %d\n", statistiques[indice].nbmorts);
-
         printf("Nombre de blesses graves : %d\n", statistiques[indice].nbblesses_graves);
-
         printf("Nombre de blesses legers : %d\n", statistiques[indice].nbblesses_leger);
-
     }
 }
 
-void viderBuffer() {
+
+void viderBuffer(void) {
+
     int c;
-    while ((c = getchar()) != '\n' && c != EOF);
+
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
 }
+
 
 void menuYearData(stat_annee statistiques[]) {
 
-    int choix;
-    int annee;
+    int choix = 0;
+    int annee = 0;
 
     do {
 
@@ -167,44 +233,60 @@ void menuYearData(stat_annee statistiques[]) {
         printf("4. Quitter\n\n");
 
         printf("Votre choix : ");
+
         if (scanf("%d", &choix) != 1) {
+
             printf("Saisie invalide. Entrez un nombre.\n");
+
             viderBuffer();
+
             choix = 0;
             continue;
         }
+
         viderBuffer();
 
         if (choix == 1) {
 
             printf("Choisissez une annee (2005-2024) : ");
+
             if (scanf("%d", &annee) != 1) {
+
                 printf("Saisie invalide. Entrez une annee.\n");
+
                 viderBuffer();
                 continue;
             }
+
             viderBuffer();
 
             if (annee < 2005 || annee > 2024) {
-                printf("Annee invalide , choisissez entre 2005 et 2024.\n\n");
+
+                printf("Annee invalide, choisissez entre 2005 et 2024.\n\n");
             }
             else {
+
                 afficherStatistiquesAnnee(statistiques, annee);
             }
         }
 
         else if (choix == 2) {
+
             afficheTableau(statistiques);
         }
 
         else if (choix == 3) {
+
             afficherMeilleurePireAnnee(statistiques);
         }
+
         else if (choix == 4) {
-             printf("\nConsultation terminee\n");
+
+            printf("\nConsultation terminee\n");
         }
 
         else {
+
             printf("\nChoix invalide. Choisissez 1, 2, 3 ou 4.\n");
         }
 
@@ -228,28 +310,27 @@ void afficherMeilleurePireAnnee(stat_annee statistiques[]) {
 
     for (int i = 1; i < NB_ANNEE; i++) {
 
-        // Accidents
         if (statistiques[i].nbaccidents < statistiques[meilleureAccident].nbaccidents)
             meilleureAccident = i;
 
         if (statistiques[i].nbaccidents > statistiques[pireAccident].nbaccidents)
             pireAccident = i;
 
-        // Morts
+
         if (statistiques[i].nbmorts < statistiques[meilleureMort].nbmorts)
             meilleureMort = i;
 
         if (statistiques[i].nbmorts > statistiques[pireMort].nbmorts)
             pireMort = i;
 
-        // Blesses graves
+
         if (statistiques[i].nbblesses_graves < statistiques[meilleureBlessesGraves].nbblesses_graves)
             meilleureBlessesGraves = i;
 
         if (statistiques[i].nbblesses_graves > statistiques[pireBlessesGraves].nbblesses_graves)
             pireBlessesGraves = i;
 
-        // Blesses legers
+
         if (statistiques[i].nbblesses_leger < statistiques[meilleureBlessesLegers].nbblesses_leger)
             meilleureBlessesLegers = i;
 
@@ -260,44 +341,48 @@ void afficherMeilleurePireAnnee(stat_annee statistiques[]) {
     printf("\nMEILLEURES ET PIRES ANNEES\n");
 
     printf("\nACCIDENTS :\n");
-    printf("Meilleure annee : %d (%d accidents)\n",statistiques[meilleureAccident].annee, statistiques[meilleureAccident].nbaccidents);
-           
 
-           
-    printf("Pire annee : %d (%d accidents)\n",statistiques[pireAccident].annee, statistiques[pireAccident].nbaccidents);
+    printf("Meilleure annee : %d (%d accidents)\n",
+           statistiques[meilleureAccident].annee,
+           statistiques[meilleureAccident].nbaccidents);
 
-           
-           
+    printf("Pire annee : %d (%d accidents)\n",
+           statistiques[pireAccident].annee,
+           statistiques[pireAccident].nbaccidents);
+
+
     printf("\nMORTS :\n");
-    printf("Meilleure annee : %d (%d morts)\n",statistiques[meilleureMort].annee, statistiques[meilleureMort].nbmorts);
-          
-           
 
-    printf("Pire annee : %d (%d morts)\n",statistiques[pireMort].annee, statistiques[pireMort].nbmorts);
-           
-           
+    printf("Meilleure annee : %d (%d morts)\n",
+           statistiques[meilleureMort].annee,
+           statistiques[meilleureMort].nbmorts);
+
+    printf("Pire annee : %d (%d morts)\n",
+           statistiques[pireMort].annee,
+           statistiques[pireMort].nbmorts);
+
 
     printf("\nBLESSES GRAVES :\n");
-    printf("Meilleure annee : %d (%d)\n",statistiques[meilleureBlessesGraves].annee,statistiques[meilleureBlessesGraves].nbblesses_graves);
 
-           
-           
-    printf("Pire annee : %d (%d)\n",  statistiques[pireBlessesGraves].annee,statistiques[pireBlessesGraves].nbblesses_graves);
-           
-          
+    printf("Meilleure annee : %d (%d)\n",
+           statistiques[meilleureBlessesGraves].annee,
+           statistiques[meilleureBlessesGraves].nbblesses_graves);
+
+    printf("Pire annee : %d (%d)\n",
+           statistiques[pireBlessesGraves].annee,
+           statistiques[pireBlessesGraves].nbblesses_graves);
+
 
     printf("\nBLESSES LEGERS :\n");
-    printf("Meilleure annee : %d (%d)\n",statistiques[meilleureBlessesLegers].annee, statistiques[meilleureBlessesLegers].nbblesses_leger);
-           
 
-          
-    printf("Pire annee : %d (%d)\n",statistiques[pireBlessesLegers].annee,statistiques[pireBlessesLegers].nbblesses_leger);
-           
-           
+    printf("Meilleure annee : %d (%d)\n",
+           statistiques[meilleureBlessesLegers].annee,
+           statistiques[meilleureBlessesLegers].nbblesses_leger);
+
+    printf("Pire annee : %d (%d)\n",
+           statistiques[pireBlessesLegers].annee,
+           statistiques[pireBlessesLegers].nbblesses_leger);
 }
-
-
-
 
 
 int yearData(char chemin[]) {
@@ -312,9 +397,3 @@ int yearData(char chemin[]) {
 
     return 0;
 }
-
-
-
-
-
-
