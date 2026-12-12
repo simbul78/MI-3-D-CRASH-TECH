@@ -16,13 +16,20 @@ typedef struct {
     int nbblesses_leger;
 } stat_annee;
 
+typedef struct {
+    int annee;
+    int id_accident;
+} accident;
+
 void initialiserTableau(stat_annee statistiques[]);
 void afficheTableau(stat_annee statistiques[]);
 void LireCsv(stat_annee statistiques[], char chemin[]);
 void afficherStatistiquesAnnee(stat_annee statistiques[], int annee);
+void viderBuffer(void);
 void menuYearData(stat_annee statistiques[]);
 void afficherMeilleurePireAnnee(stat_annee statistiques[]);
-
 int yearData(char chemin[]);
+
+int comparerAccidents(const void *a, const void *b);
 
 #endif
