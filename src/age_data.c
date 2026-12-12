@@ -207,7 +207,7 @@ void afficherChainon(PChainon tete, int filtre1, int filtre2) {
         float pourcent = pourcentage(nombre, total);
 
         if (nombre > 0) {
-            printf("%3d ans : %6.2f %% (%3d) | ", p->age, pourcent, nombre);
+            printf("%3d ans : %6.2f %% (%6d) | ", p->age, pourcent, nombre);
 
             // 1 caractere '#' pour environ 2% (max 50 caracteres)
             int nbCaracteres = (int)(pourcent / 2.0f);
