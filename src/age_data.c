@@ -231,6 +231,62 @@ void afficherChainon(PChainon tete, int filtre1, int filtre2) {
 
 
 
+// Affiche les statistiques regroupees par tranches d'age selon les filtres choisis
+void afficherTranchesAge(PChainon tete, int filtre1, int filtre2) {
+    const int bornesMin[5] = {0, 18, 25, 45, 65};
+    const int bornesMax[5] = {17, 24, 44, 64, 200};
+    const char* labels[5] = {
+        "00-17 ans",
+        "18-24 ans",
+        "25-44 ans",
+        "45-64 ans",
+        "  65+ ans"
+    };
+    int effectifs[5] = {0};
+    int total = 0;
+
+    // 1er passage : accumulation des effectifs par tranche et calcul du total
+    for (PChainon p = tete; p != NULL; p = p->suivant) {
+        int nb = effectif(p, filtre1, filtre2);
+        if (nb > 0) {
+            for (int t = 0; t < 5; t++) {
+                if (p->age >= bornesMin[t] && p->age <= bornesMax[t]) {
+                    effectifs[t] += nb;
+                    total += nb;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (total == 0) {
+        printf("Aucune personne correspondante.\n");
+        return;
+    }
+
+    // 2e passage : affichage des tranches et de la barre '#'
+    printf("\n--- Repartition par tranches d'age ---\n");
+    for (int t = 0; t < 5; t++) {
+        float pourcent = pourcentage(effectifs[t], total);
+        printf("%s : %6.2f %% (%6d) | ", labels[t], pourcent, effectifs[t]);
+
+        int nbCaracteres = (int)(pourcent / 2.0f);
+        if (nbCaracteres > 50) {
+            nbCaracteres = 50;
+        }
+        for (int i = 0; i < nbCaracteres; i++) {
+            printf("#");
+        }
+        printf("\n");
+    }
+}
+
+
+
+
+
+
+
 // Lit proprement le premier caractere saisi par l'utilisateur
 static char lireChoix(void) {
     char buf[16];
