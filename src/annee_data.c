@@ -147,7 +147,10 @@ void afficherStatistiquesAnnee(stat_annee statistiques[], int annee) {
     }
 }
 
-
+void viderBuffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
 
 void menuYearData(stat_annee statistiques[]) {
 
@@ -164,12 +167,23 @@ void menuYearData(stat_annee statistiques[]) {
         printf("4. Quitter\n\n");
 
         printf("Votre choix : ");
-        scanf("%d", &choix);
+        if (scanf("%d", &choix) != 1) {
+            printf("Saisie invalide. Entrez un nombre.\n");
+            viderBuffer();
+            choix = 0;
+            continue;
+        }
+        viderBuffer();
 
         if (choix == 1) {
 
             printf("Choisissez une annee (2005-2024) : ");
-            scanf("%d", &annee);
+            if (scanf("%d", &annee) != 1) {
+                printf("Saisie invalide. Entrez une annee.\n");
+                viderBuffer();
+                continue;
+            }
+            viderBuffer();,
 
             if (annee < 2005 || annee > 2024) {
                 printf("Annee invalide , choisissez entre 2005 et 2024.\n\n");
