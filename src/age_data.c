@@ -7,7 +7,7 @@
 
 
 
-// Cree un nouveau chainon pour un age et met tous ses compteurs a 0
+// Alloue un nouveau maillon pour un age donne et remet tous ses compteurs a zero
 PChainon creerChainon(int age) {
     PChainon nouv = malloc(sizeof(Chainon));
     if (nouv == NULL) {
@@ -18,6 +18,7 @@ PChainon creerChainon(int age) {
     nouv->age = age;
     nouv->suivant = NULL;
 
+    // On nettoie la grille [genre][role] avant de commencer a compter
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 3; j++) {
             nouv->nb[i][j] = 0;
@@ -34,13 +35,14 @@ PChainon creerChainon(int age) {
 
 
 
-// Cherche un age dans la liste triee.
-// Si trouve : *n = 1 et renvoie le chainon trouve.
-// Sinon : *n = 0 et renvoie le chainon precedent (ou NULL s'il faut inserer en tete).
+// Parcourt la liste triee pour voir si cet age existe deja :
+// - s'il est la, on met *n a 1 et on renvoie directement son maillon
+// - sinon, on met *n a 0 et on renvoie le maillon juste avant (ou NULL si on doit inserer tout devant)
 PChainon rechercherChainon(PChainon tete, int age, int* n) {
     PChainon p = tete;
     *n = 0;
 
+    // Liste vide ou age plus petit que le premier element : il faudra inserer en tete
     if (tete == NULL || age < tete->age) {
         return NULL;
     }
@@ -50,6 +52,7 @@ PChainon rechercherChainon(PChainon tete, int age, int* n) {
             *n = 1;
             return p;
         }
+        // On s'arrete des que le maillon suivant est plus grand (ou en fin de liste)
         if (p->suivant == NULL || p->suivant->age > age) {
             return p;
         }
@@ -66,11 +69,11 @@ PChainon rechercherChainon(PChainon tete, int age, int* n) {
 
 
 
-// Lit le fichier CSV ligne par ligne et remplit la liste chainee par age croissant
+// Lit tout le CSV ligne par ligne et range les personnes dans la liste triee par age
 PChainon chargerChainon(PChainon tete, FILE* f) {
     char ligne[512];
 
-    // On ignore la premiere ligne (en-tete des colonnes)
+    // On saute la premiere ligne qui contient juste les noms des colonnes
     if (fgets(ligne, sizeof(ligne), f) == NULL) {
         return tete;
     }
@@ -81,8 +84,8 @@ PChainon chargerChainon(PChainon tete, FILE* f) {
         int genre = 0;
         int naissance = 0;
 
-        // On decoupe la ligne avec les ';' pour recuperer uniquement les colonnes utiles :
-        // 0 = year, 4 = user_type, 6 = gender, 7 = birth_year
+        // On coupe la ligne aux ';' pour ne garder que les 4 colonnes qui nous interessent :
+        // 0 = annee de l'accident, 4 = role (conducteur/passager/pieton), 6 = genre, 7 = annee de naissance
         int col = 0;
         char* debut = ligne;
         char* fin = NULL;
@@ -111,7 +114,7 @@ PChainon chargerChainon(PChainon tete, FILE* f) {
             col++;
         }
 
-        // On verifie que les donnees sont valides avant de les ajouter
+        // Petit filtre de securite pour ignorer les lignes incompletes ou aberrantes du CSV
         if ((genre == 1 || genre == 2) && (role >= 1 && role <= 3) &&
             (naissance > 1890 && naissance <= annee)) {
 
@@ -119,7 +122,7 @@ PChainon chargerChainon(PChainon tete, FILE* f) {
             int trouve = 0;
             PChainon p = rechercherChainon(tete, age, &trouve);
 
-            // Si cet age n'existe pas encore dans la liste, on cree le chainon et on l'insere
+            // Si c'est la premiere fois qu'on croise cet age, on cree le maillon et on le glisse au bon endroit
             if (trouve == 0) {
                 PChainon nouv = creerChainon(age);
                 if (p == NULL) {
@@ -132,7 +135,7 @@ PChainon chargerChainon(PChainon tete, FILE* f) {
                 p = nouv;
             }
 
-            // On ajoute 1 dans la bonne case (indice 0..1 pour genre, 0..2 pour role)
+            // On decale de -1 parce que le CSV numerote a partir de 1 alors que notre tableau commence a 0
             p->nb[genre - 1][role - 1]++;
         }
     }
@@ -146,7 +149,7 @@ PChainon chargerChainon(PChainon tete, FILE* f) {
 
 
 
-// Calcule un pourcentage simple
+// Calcule un pourcentage en evitant la division par zero si le filtre ne renvoie personne
 float pourcentage(int partie, int total) {
     if (total == 0) {
         return 0.0f;
@@ -160,8 +163,8 @@ float pourcentage(int partie, int total) {
 
 
 
-// Calcule le nombre de personnes d'un chainon selon les filtres choisis (0 = pas de filtre)
-// filtre1 = genre et filtre2 = type d'usager
+// Additionne les effectifs d'un maillon selon les filtres choisis (0 = on prend tout)
+// filtre1 correspond au genre et filtre2 au role de l'usager
 int effectif(PChainon p, int filtre1, int filtre2) {
     if (p == NULL) {
         return 0;
@@ -184,12 +187,12 @@ int effectif(PChainon p, int filtre1, int filtre2) {
 
 
 
-// Affiche la pyramide des ages de maniere compacte et lisible
+// Affiche la pyramide des ages dans le terminal avec une barre visuelle en '#'
 void afficherChainon(PChainon tete, int filtre1, int filtre2) {
     PChainon p = tete;
     int total = 0;
 
-    // 1er passage : calcul du total correspondant aux filtres
+    // On fait un premier tour pour connaitre le total global avant de pouvoir calculer les %
     while (p != NULL) {
         total += effectif(p, filtre1, filtre2);
         p = p->suivant;
@@ -200,16 +203,17 @@ void afficherChainon(PChainon tete, int filtre1, int filtre2) {
         return;
     }
 
-    // 2e passage : affichage uniquement des ages presents (pourcent > 0)
+    // Deuxieme tour : on affiche uniquement les ages ou il y a du monde
     p = tete;
     while (p != NULL) {
         int nombre = effectif(p, filtre1, filtre2);
         float pourcent = pourcentage(nombre, total);
 
         if (nombre > 0) {
+            // %6d permet de garder la barre '|' bien alignee meme avec de gros effectifs
             printf("%3d ans : %6.2f %% (%6d) | ", p->age, pourcent, nombre);
 
-            // 1 caractere '#' pour environ 2% (max 50 caracteres)
+            // On met 1 '#' par tranche de 2 % en plafonnant a 50 pour ne pas casser l'affichage
             int nbCaracteres = (int)(pourcent / 2.0f);
             if (nbCaracteres > 50) {
                 nbCaracteres = 50;
@@ -231,7 +235,7 @@ void afficherChainon(PChainon tete, int filtre1, int filtre2) {
 
 
 
-// Affiche les statistiques regroupees par tranches d'age selon les filtres choisis
+// Regroupe les ages en 5 grandes tranches pour avoir une vue plus synthetique
 void afficherTranchesAge(PChainon tete, int filtre1, int filtre2) {
     const int bornesMin[5] = {0, 18, 25, 45, 65};
     const int bornesMax[5] = {17, 24, 44, 64, 200};
@@ -245,7 +249,7 @@ void afficherTranchesAge(PChainon tete, int filtre1, int filtre2) {
     int effectifs[5] = {0};
     int total = 0;
 
-    // 1er passage : accumulation des effectifs par tranche et calcul du total
+    // On range chaque maillon dans la bonne tranche et on cumule le total
     for (PChainon p = tete; p != NULL; p = p->suivant) {
         int nb = effectif(p, filtre1, filtre2);
         if (nb > 0) {
@@ -264,7 +268,7 @@ void afficherTranchesAge(PChainon tete, int filtre1, int filtre2) {
         return;
     }
 
-    // 2e passage : affichage des tranches et de la barre '#'
+    // Affichage des 5 tranches avec le meme format que la pyramide detaillee
     printf("\n--- Repartition par tranches d'age ---\n");
     for (int t = 0; t < 5; t++) {
         float pourcent = pourcentage(effectifs[t], total);
@@ -287,13 +291,13 @@ void afficherTranchesAge(PChainon tete, int filtre1, int filtre2) {
 
 
 
-// Lit proprement le premier caractere saisi par l'utilisateur
+// Recupere proprement le premier caractere tape par l'utilisateur sans garder le '\n' dans le buffer
 static char lireChoix(void) {
     char buf[16];
     printf("\nEntrez votre choix : ");
     while (fgets(buf, sizeof(buf), stdin) != NULL) { 
-        if (buf[0] != '\n' && buf[0] != '\r') { //pour eviter que le premier element rentré soit un \n"
-                                                // "\r" pour la compatibilité windows
+        // On ignore les retours a la ligne vides (\r gere aussi les fins de ligne Windows)
+        if (buf[0] != '\n' && buf[0] != '\r') {
             return buf[0];
         }
     }
@@ -309,7 +313,7 @@ static char lireChoix(void) {
 
 
 
-// Menu interactif du mode AGE_DATA
+// Boucle principale du menu interactif pour explorer les stats par age
 void menuAgeData(PChainon tete) {
     char choix;
     int filtre1, filtre2;
@@ -358,6 +362,7 @@ void menuAgeData(PChainon tete) {
                 printf("3 - Pietons\n");
                 filtre2 = lireChoix() - '0';
 
+                // On verifie que l'utilisateur n'a pas tape un chiffre hors menu
                 if (filtre1 >= 0 && filtre1 <= 2 && filtre2 >= 0 && filtre2 <= 3) {
                     printf("\n--- Resultats filtres ---\n");
                     afficherChainon(tete, filtre1, filtre2);
@@ -388,7 +393,7 @@ void menuAgeData(PChainon tete) {
 
 
 
-// Libere toute la memoire allouee pour la liste chainee
+// Libere proprement chaque maillon de la liste avant de quitter le module
 void libererListe(PChainon tete) {
     PChainon suivant;
     while (tete != NULL) {
@@ -406,7 +411,7 @@ void libererListe(PChainon tete) {
 
 
 
-// Fonction principale du module appelee depuis le main
+// Point d'entree du mode AGE_DATA appele depuis le main
 int ageData(char nomFichier[]) {
     FILE* f = fopen(nomFichier, "r");
     if (f == NULL) {
