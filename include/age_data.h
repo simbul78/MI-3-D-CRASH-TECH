@@ -40,4 +40,8 @@ void libererListe(PChainon tete);
 // Fonction principale du module appelee depuis le main
 int ageData(char nomFichier[]);
 
+//bonus
+// Affiche les statistiques regroupees par tranches d'age
+void afficherTranchesAge(PChainon tete, int filtre1, int filtre2);
+
 #endif
