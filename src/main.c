@@ -16,9 +16,9 @@ int main(int argc, char* argv[]) {
     char* fichier = argv[2];
 
     if (strcmp(mode, "AGE_DATA") == 0) {
-        return ageData(fichier) ? 0 : 1;
+        return ageData(fichier);
     } else if (strcmp(mode, "YEAR_DATA") == 0) {
-        return yearData(fichier) ? 0 : 1;
+        return yearData(fichier);
     } else if (strcmp(mode, "CRASH_DATA") == 0) {
         return crashData(fichier) ? 0 : 1;
     } else {
